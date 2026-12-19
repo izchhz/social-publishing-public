@@ -1,0 +1,17 @@
+--- a/uploader/wechat_uploader/session.py
++++ b/uploader/wechat_uploader/session.py
+@@ -39,2 +39,3 @@
+ NICKNAME_SELECTORS = (
++    ".weui-desktop-person_info .weui-desktop_name",
+     ".weui-desktop-account__nickname",
+@@ -61,4 +62,9 @@
+     """读取后台当前账号昵称，作为本地会话绑定信息。"""
++    candidates = page.locator(", ".join(NICKNAME_SELECTORS)).filter(visible=True)
++    try:
++        await expect(candidates.first).to_be_visible(timeout=10000)
++    except AssertionError:
++        pass
+     for selector in NICKNAME_SELECTORS:
+-        locator = page.locator(selector)
++        locator = page.locator(selector).filter(visible=True)
+         if await locator.count() < 1:

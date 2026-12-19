@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src 'self'; base-uri 'none'">
+<title>演出宣发制图</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#171917;background:#f1f2ef;font:14px "PingFang SC",sans-serif;--ink:#174ea6;--accent:#87cbff}
+body.studio{--ink:#862752;--accent:#f58eb6}
+header,nav,.row,.bar,.brand,footer,.bar>div{display:flex;align-items:center;gap:10px}header{background:#171917;color:white;justify-content:space-between;padding:14px 28px}
+.brand{font-size:17px;font-weight:600}.brand b{font:900 33px/1 "HarmonyOS Sans SC",sans-serif;color:var(--accent);letter-spacing:-1.6px;margin-right:6px}
+button,.btn,input,select{border:1px solid #d9dcd6;background:#fff;color:inherit;font:inherit;border-radius:6px;padding:9px 11px;min-width:0}
+button,.btn,select{cursor:pointer;white-space:nowrap}button:hover,.btn:hover{border-color:#727772;background:#f4f6f2}
+input:focus,select:focus,button:focus-visible,.btn:focus-within{outline:2px solid var(--accent);outline-offset:1px}
+input:not([type=file]),select{width:100%}input[type=file]{position:absolute;width:1px;height:1px;opacity:0;padding:0}
+header button,header .btn{color:white;background:none;border-color:#4a4d49;font-size:13px}header button:hover,header .btn:hover{background:#333632}
+main{display:grid;grid-template-columns:338px 1fr;min-height:calc(100vh - 67px)}
+aside{background:white;border-right:1px solid #dedfdb;padding:22px 23px;min-width:0}
+.switch{display:flex;gap:3px;background:#f0f1ee;padding:4px;border-radius:8px}
+.switch button{flex:1;border:none;background:transparent;color:#686b65;font-weight:600}
+.switch button.active{background:white;color:var(--ink);box-shadow:0 1px 4px #0002}
+h2{font-size:15px;margin:0}.bar,footer{justify-content:space-between}.bar{margin:18px 0 14px}.link{padding:0;border:none;font-size:13px;color:var(--ink)}
+.fields,.uploads{display:grid;grid-template-columns:1fr 1fr;gap:11px 10px}.fields label{display:grid;gap:5px;color:#646862;font-size:12px;min-width:0}.fields input{font-size:14px;color:#151814;padding:8px}
+.wide{grid-column:1/-1}.uploads{margin:16px 0}
+.upload{display:flex;min-width:0;align-items:center;gap:9px;font-size:13px;padding:7px}.upload img{width:36px;height:44px;object-fit:contain;background:#f5f6f4}
+.upload span{display:grid;gap:3px}.upload small{font-size:11px;color:#666965}
+#batch{border-top:1px solid #e6e7e4;padding-top:12px;display:flex;gap:6px}#batch[hidden]{display:none}#batch button{font-size:12px}
+section{min-width:0;padding:20px 32px 26px;display:flex;flex-direction:column;gap:16px}
+nav{border-bottom:1px solid #d9ddd6;gap:24px;flex-wrap:wrap}nav button{background:none;border:0;border-radius:0;border-bottom:3px solid transparent;padding:10px 0 13px;color:#656a63}
+nav .active{border-color:var(--accent);font-weight:650;color:#101310}
+.stage{display:grid;place-items:center;flex:1;min-height:390px;position:relative;background:radial-gradient(#d5d8d1 .7px,transparent .8px) 0 0/14px 14px}
+canvas{display:block;max-width:95%;width:auto;height:auto;max-height:calc(100vh - 268px);min-height:0;background:white;box-shadow:0 5px 20px #18201112,0 0 0 1px #00000007}
+#meta{font:13px ui-monospace,monospace;color:#555b53}.primary{background:#191c18;color:white;border:none;font-weight:600;padding:12px 24px}
+.primary:hover{background:#343832}.primary:disabled{opacity:.42;cursor:default}
+#note{font-size:13px;color:#5d625b;line-height:1.6;min-height:21px}#note.error{color:#a43714}
+@media(max-width:980px){main{grid-template-columns:302px 1fr}section{padding:15px}nav{gap:12px}nav button{font-size:13px}aside{padding:18px}}
+@media(max-width:760px){header{padding:12px;gap:4px}.brand{font-size:14px;gap:3px}.brand b{font-size:24px}header .btn,header button{font-size:12px;padding:7px}.row{gap:6px}main{display:flex;flex-direction:column}section{order:-1;gap:10px;padding:9px 14px 15px}nav{gap:5px;justify-content:space-between}nav button{padding:6px 0 8px;font-size:12px}.stage{min-height:180px}canvas{max-height:43vh;max-width:100%}aside{border:0;border-top:1px solid #ddd}.primary{padding:10px 16px}#meta{font-size:12px}#note{font-size:12px}}
+</style>
+<header><div class="brand"><b id="brand">A</b>宣发制图</div><div class="row"><label class="btn">导入资料<input id="load" type="file" accept=".json"></label><button id="save">保存资料</button></div></header>
+<main>
+<aside>
+<div class="switch"><button data-v="main">主场地</button><button data-v="studio">分场地</button></div>
+<div class="bar"><h2>演出资料</h2><div><button class="link" id="empty">新建</button><button class="link" id="example">载入示例</button></div></div>
+<div class="fields"></div>
+<div class="uploads"></div>
+<div id="batch" hidden><select aria-label="月历场次" id="events"></select><button id="add">加场次</button><button id="remove">移除</button></div>
+</aside>
+<section>
+<nav aria-label="选择模板"></nav>
+<div class="stage"></div>
+<footer><span id="meta"></span><button id="export" class="primary">导出 PNG ↓</button></footer>
+<div id="note" role="status"></div>
+</section></main>
+<script>/*SOURCE*/</script></html>

@@ -1,0 +1,92 @@
+#!/bin/sh
+set -eu
+umask 077
+
+runtime="${SOCIAL_PUBLIC_HOME:-$HOME/.local/share/social-publishing-public}"
+threads="$runtime/upstream/threads-skills"
+uploader="$runtime/upstream/social-auto-upload"
+threads_python="$runtime/threads-venv/bin/python"
+skill_scripts="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+export PLAYWRIGHT_BROWSERS_PATH="$runtime/browsers"
+case "$runtime" in
+  /*) ;;
+  *) printf '%s\n' 'SOCIAL_PUBLIC_HOME must be an absolute path' >&2; exit 2 ;;
+esac
+export SOCIAL_RUNTIME="$runtime"
+export PYTHONDONTWRITEBYTECODE=1
+if [ -n "${SOCIAL_VENUE:-}" ]; then
+  export THREADS_MEMORY_DIR="$runtime/venues/$SOCIAL_VENUE/threads-memory"
+else
+  export THREADS_MEMORY_DIR="$runtime/threads-memory"
+fi
+
+case "${1:-help}" in
+  check-accounts)
+    shift
+    exec "$threads_python" "$skill_scripts/check_accounts.py" "$@"
+    ;;
+  setup)
+    shift
+    exec python3 "$skill_scripts/setup.py" "$@"
+    ;;
+  design)
+    shift
+    design="$skill_scripts/../assets/design"
+    exec "$runtime/design-venv/bin/python" "$design/src/make.py" "$@"
+    ;;
+  venue)
+    shift
+    exec "$threads_python" "$skill_scripts/venues.py" "$@"
+    ;;
+  sau|sau-python)
+    mode="$1"
+    shift
+    if [ -z "${SOCIAL_VENUE:-}" ]; then
+      printf '%s\n' 'Select a venue first: social venue main sau ...' >&2
+      exit 2
+    fi
+    if [ "$mode" = "sau-python" ]; then mode=script; fi
+    exec "$runtime/venv/bin/python" "$skill_scripts/venue_sau.py" "$mode" "$@"
+    ;;
+  threads|instagram|threads-memory)
+    mode="$1"
+    shift
+    if [ -z "${SOCIAL_VENUE:-}" ]; then
+      printf '%s\n' 'Select a venue first: social venue main threads ...' >&2
+      exit 2
+    fi
+    cd "$threads"
+    if [ "$mode" = "threads-memory" ]; then
+      exec "$threads_python" scripts/memory.py "$@"
+    fi
+    SOCIAL_PUBLORA_PLATFORM="$mode" exec "$threads_python" "$skill_scripts/threads.py" "$@"
+    ;;
+  doctor)
+    printf 'Runtime: %s\n' "$runtime"
+    (cd "$uploader" && "$runtime/venv/bin/sau" --help >/dev/null)
+    printf 'SAU CLI: ready\n'
+    "$runtime/venv/bin/python" -c 'from patchright.sync_api import sync_playwright
+from pathlib import Path
+with sync_playwright() as pw:
+    if not Path(pw.chromium.executable_path).is_file():
+        raise SystemExit("Chromium missing")
+    print("Chromium: ready")'
+    for venue in main studio; do
+      "$0" venue "$venue" status
+      "$0" venue "$venue" threads config
+    done
+    ;;
+  help|-h|--help)
+    cat <<'HELP'
+social setup | doctor | check-accounts
+social design INPUT OUTPUT [--route web|adobe|both] [--kind jump|intro|vj|calendar|footer|all]
+social venue {main,studio} status
+social venue VENUE draft SLUG --file PATH
+social venue VENUE open PLATFORM [--verify]
+social venue VENUE sau PLATFORM ACTION [OPTIONS]
+social venue VENUE tiktok --help
+social venue VENUE {threads,instagram,threads-memory} --help
+HELP
+    ;;
+  *) printf 'Unknown command: %s\n' "$1" >&2; exit 2 ;;
+esac

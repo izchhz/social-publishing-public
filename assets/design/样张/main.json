@@ -1,0 +1,16 @@
+{
+  "venue": "main",
+  "artist": "静海合奏",
+  "title": "晚间音乐会",
+  "station": "示例站",
+  "date": "2030-11-15",
+  "time": "20:00",
+  "price": "¥80",
+  "organizer": "示例主办",
+  "genre": "Ambient",
+  "address": "示例场馆 A 厅",
+  "poster": "../assets/main-poster.png",
+  "qr": "../assets/main-qr.png",
+  "url": "https://example.org/main",
+  "demo": true
+}

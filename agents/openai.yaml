@@ -1,0 +1,4 @@
+interface:
+  display_name: "双场地演出宣发"
+  short_description: "双场地账号核验、演出制图、图文视频发布、排期、编辑与回执核对"
+  default_prompt: "使用 $social-publishing-public 核对目标场地与账号，整理发布素材并生成可预览的草稿。"
